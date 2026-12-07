@@ -1,57 +1,60 @@
 namespace FlappyBird.Core;
 
 /// <summary>
-/// El ile çizilmiş piksel-art haritaları.
+/// El ile çizilmiş, bu projeye özgü piksel-art haritaları (kuş: tepeli, yuvarlak "Tüy").
 /// K = kontur, W = beyaz, L = açık ton, Y = ana renk, O = koyu ton, R = gaga.
 /// </summary>
 internal static class SpriteData
 {
     public static readonly string[] BirdUp =
     {
-        "......KKKKKK.....",
-        "....KKLLLKWWK....",
-        "...KLLYYKWWWWK...",
-        ".KKKKYYYKWWWKWK..",
-        "KWWWWKYYKWWWKWK..",
-        "KWWWWWKYYKWWWWK..",
-        ".KKWWKYYYYKKKKKK.",
-        "..KKKYYYYKRRRRRRK",
-        "..KYYYYYKRKKKKKK.",
-        "..KKKOOOOKRRRRRK.",
-        "...KKOOOOOKKKKK..",
-        ".....KKKKK.......",
+        "........K.K......",
+        ".......KYKYK.....",
+        "....KKKKKKKKK....",
+        "...KLLLLYYYKWWK..",
+        "..KLLLYYYYKWWWWK.",
+        "KKKLKKKKKYKWWKWK.",
+        "KOOKLLLLLKYKKKRRK",
+        "KOKYKLLLKYYYYRRRK",
+        ".KKYYKKKYYYYYKKK.",
+        "..KYYYYYYYOOOOK..",
+        "..KOOYYYYOOOOOK..",
+        "...KOOOOOOOOOK...",
+        "....KKKKKKKKK....",
     };
 
     public static readonly string[] BirdMid =
     {
-        "......KKKKKK.....",
-        "....KKLLLKWWK....",
-        "...KLLYYKWWWWK...",
-        "..KLYYYYKWWWKWK..",
-        ".KKKKYYYKWWWKWK..",
-        "KWWWWKYYYKWWWWK..",
-        "KWWWWWKYYYKKKKKK.",
-        "KYWWWYKYYKRRRRRRK",
-        ".KYYYKYYKRKKKKKK.",
-        "..KKKOOOOKRRRRRK.",
-        "...KKOOOOOKKKKK..",
-        ".....KKKKK.......",
+        "........K.K......",
+        ".......KYKYK.....",
+        "....KKKKKKKKK....",
+        "...KLLLLYYYKWWK..",
+        "..KLLLYYYYKWWWWK.",
+        "KKKLYYYYYYKWWKWK.",
+        "KOOKYYYYYYYKKKRRK",
+        "KOKYKKKKKYYYYRRRK",
+        ".KKKLLLLLKYYYKKK.",
+        "..KYKLLLKYOOOOK..",
+        "..KOYKKKYOOOOOK..",
+        "...KOOOOOOOOOK...",
+        "....KKKKKKKKK....",
     };
 
     public static readonly string[] BirdDown =
     {
-        "......KKKKKK.....",
-        "....KKLLLKWWK....",
-        "...KLLYYKWWWWK...",
-        "..KLYYYYKWWWKWK..",
-        "..KYYYYYKWWWKWK..",
-        ".KYYYYYYYKWWWWK..",
-        "KKKKKKYYYYKKKKKK.",
-        "KWWWWWKYYKRRRRRRK",
-        "KWWWWKYYKRKKKKKK.",
-        ".KWWKOOOOKRRRRRK.",
-        "..KKKOOOOOKKKKK..",
-        ".....KKKKK.......",
+        "........K.K......",
+        ".......KYKYK.....",
+        "....KKKKKKKKK....",
+        "...KLLLLYYYKWWK..",
+        "..KLLLYYYYKWWWWK.",
+        "KKKLYYYYYYKWWKWK.",
+        "KOOKYYYYYYYKKKRRK",
+        "KOKYYYYYYYYYYRRRK",
+        ".KKYKKKKKKYYYKKK.",
+        "..KKLLLLLKOOOOK..",
+        "..KOKLLLKOOOOOK..",
+        "...KOKKKOOOOOK...",
+        "....KKKKKKKKK....",
     };
 
     /// <summary>Duraklatma düğmesi simgesi.</summary>

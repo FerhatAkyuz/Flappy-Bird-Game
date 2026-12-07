@@ -55,6 +55,7 @@ internal sealed class FlappyGame
     // Demo (kendi kendine oynama) modu
     private bool _demo;
     private float _idleTime;
+    private PointF _lastPointer = new(-100f, -100f);
     private const float DemoDelay = 12f;
 
     // Duraklatma
@@ -734,7 +735,9 @@ internal sealed class FlappyGame
 
     public void PointerMove(PointF p)
     {
-        _idleTime = 0f;
+        // Windows imleç kıpırdamadan da WM_MOUSEMOVE gönderebilir: sadece gerçek harekette boşta sayacını sıfırla.
+        if (MathF.Abs(p.X - _lastPointer.X) + MathF.Abs(p.Y - _lastPointer.Y) > 2f) _idleTime = 0f;
+        _lastPointer = p;
         foreach (var b in _titleButtons) b.PointerMove(p);
         foreach (var b in _gameOverButtons) b.PointerMove(p);
     }
