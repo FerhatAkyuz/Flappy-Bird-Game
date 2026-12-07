@@ -219,7 +219,9 @@ internal sealed class FlappyGame
             }
         }
         float target = next != null ? next.GapTop + _pipes.Gap * 0.7f : BirdStartY;
-        if (_bird.Y > target && _bird.VelocityY > -40f) FlapBird();
+        // Kısa bir öngörüyle (0.1 sn sonraki konum) karar ver: daha erken ve yumuşak tepki.
+        float predicted = _bird.Y + _bird.VelocityY * 0.1f;
+        if (predicted > target && _bird.VelocityY > -60f) FlapBird();
     }
 
     private void EnterGetReady()
