@@ -219,10 +219,10 @@ internal sealed class FlappyGame
                 break;
             }
         }
-        float target = next != null ? next.GapTop + _pipes.Gap * 0.7f : BirdStartY;
-        // Kısa bir öngörüyle (0.1 sn sonraki konum) karar ver: daha erken ve yumuşak tepki.
-        float predicted = _bird.Y + _bird.VelocityY * 0.1f;
-        if (predicted > target && _bird.VelocityY > -60f) FlapBird();
+        // Kanat çırpışı kuşu ~40 px yükseltir: boşluğun alt kısmını hedeflemek
+        // salınımı tamamen boşluğun içinde tutar (üst boruya çarpmaz).
+        float target = next != null ? next.GapTop + _pipes.Gap * 0.72f : BirdStartY;
+        if (_bird.Y > target && _bird.VelocityY > -60f) FlapBird();
     }
 
     private void EnterGetReady()
