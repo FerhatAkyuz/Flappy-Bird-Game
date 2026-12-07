@@ -37,6 +37,7 @@ internal sealed class FlappyGame
     private readonly Scenery _scenery = new();
     private readonly Particles _particles = new();
     private readonly Random _rng = new();
+    private readonly AudioEngine _audio = new();
 
     private GameState _state = GameState.Title;
     private GameMode _mode = GameMode.Classic;
@@ -121,6 +122,7 @@ internal sealed class FlappyGame
     public FlappyGame()
     {
         Settings = SaveData.Load();
+        _audio.Muted = Settings.Muted;
         _theme = _art.Day;
 
         _playButton = new UiButton("PLAY", new Rectangle(84, 232, 120, 36), Palette.Orange) { Clicked = () => BeginRun(fromTitle: true) };
@@ -463,7 +465,7 @@ internal sealed class FlappyGame
         if (_fadeDirection != 0) return;
         _fadeDirection = 1;
         _fadeAction = action;
-        Sound(Sfx.Swoosh);
+        Sound(Sfx.Swoosh, 0.7f);
     }
 
     private void UpdateFade(float dt)
@@ -502,7 +504,7 @@ internal sealed class FlappyGame
     private void FlapBird()
     {
         _bird.Flap();
-        Sound(Sfx.Wing);
+        Sound(Sfx.Wing, 0.9f);
         _particles.FlapPuff(_bird.X, _bird.Y);
     }
 
@@ -694,18 +696,15 @@ internal sealed class FlappyGame
 
     // ================================================================= ses
 
-    private void Sound(Sfx sfx)
-    {
-        // Ses motoru bir sonraki aşamada bağlanacak.
-    }
+    private void Sound(Sfx sfx, float gain = 1f) => _audio.Play(sfx, gain);
 
     private void OnMuteChanged()
     {
+        _audio.Muted = Settings.Muted;
+        if (Settings.Muted) _audio.StopAll();
     }
 
-    private void OnShutdownAudio()
-    {
-    }
+    private void OnShutdownAudio() => _audio.Dispose();
 
     // ================================================================= çizim
 
