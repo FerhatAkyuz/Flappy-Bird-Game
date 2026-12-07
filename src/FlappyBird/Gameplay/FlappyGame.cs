@@ -52,6 +52,11 @@ internal sealed class FlappyGame
     private bool _newBestAnnounced;
     private float _scorePop;
 
+    // Demo (kendi kendine oynama) modu
+    private bool _demo;
+    private float _idleTime;
+    private const float DemoDelay = 12f;
+
     // Duraklatma
     private bool _paused;
     private float _resumeCountdown;
@@ -174,6 +179,8 @@ internal sealed class FlappyGame
         _state = GameState.Title;
         _stateTime = 0f;
         _paused = false;
+        _demo = false;
+        _idleTime = 0f;
         _score = 0;
         _pipes.Reset(_mode);
         _particles.Clear();
@@ -185,7 +192,34 @@ internal sealed class FlappyGame
 
     private void BeginRun(bool fromTitle)
     {
+        _demo = false;
         Transition(EnterGetReady);
+    }
+
+    private void StartDemo()
+    {
+        Transition(() =>
+        {
+            EnterGetReady();
+            _demo = true;
+            EnterPlaying();
+        });
+    }
+
+    /// <summary>Demo modunda kuşu yöneten basit otopilot.</summary>
+    private void DemoPilot()
+    {
+        Pipe? next = null;
+        foreach (var p in _pipes.Pipes)
+        {
+            if (p.X + Art.PipeWidth > _bird.X - Bird.HitRadius)
+            {
+                next = p;
+                break;
+            }
+        }
+        float target = next != null ? next.GapTop + _pipes.Gap * 0.7f : BirdStartY;
+        if (_bird.Y > target && _bird.VelocityY > -40f) FlapBird();
     }
 
     private void EnterGetReady()
@@ -248,6 +282,16 @@ internal sealed class FlappyGame
         Sound(Sfx.Swoosh);
 
         _medal = MedalFor(_score);
+        if (_demo)
+        {
+            // Demo sonuçları rekorlara ve istatistiklere yazılmaz.
+            _newBest = false;
+            _displayScore = 0;
+            _countDone = false;
+            _countTimer = 0f;
+            foreach (var b in _gameOverButtons) { b.Visible = false; b.Reset(); }
+            return;
+        }
         _newBest = _score > _bestAtStart && _score > 0;
         if (_newBest) CurrentBest = _score;
 
@@ -317,6 +361,10 @@ internal sealed class FlappyGame
         switch (_state)
         {
             case GameState.Title:
+                _bird.UpdateHover(dt);
+                _idleTime += dt;
+                if (_idleTime >= DemoDelay && _fadeDirection == 0) StartDemo();
+                break;
             case GameState.GetReady:
                 _bird.UpdateHover(dt);
                 break;
@@ -334,6 +382,7 @@ internal sealed class FlappyGame
 
     private void UpdatePlaying(float dt)
     {
+        if (_demo) DemoPilot();
         _bird.UpdateFlight(dt);
         _pipes.Update(dt, _mode.Speed);
 
@@ -359,7 +408,7 @@ internal sealed class FlappyGame
         _scorePop = 1f;
         _particles.Burst(Width / 2f, 50f, Color.FromArgb(255, 236, 120), 7, 110f);
 
-        if (!_newBestAnnounced && _bestAtStart > 0 && _score == _bestAtStart + 1)
+        if (!_demo && !_newBestAnnounced && _bestAtStart > 0 && _score == _bestAtStart + 1)
         {
             _newBestAnnounced = true;
             ShowToast("NEW BEST!");
@@ -405,6 +454,11 @@ internal sealed class FlappyGame
     private void UpdateGameOver(float dt)
     {
         _bird.UpdateFalling(dt, Art.GroundY);
+        if (_demo)
+        {
+            if (_stateTime > 1.2f) Transition(EnterTitle);
+            return;
+        }
 
         if (_stateTime >= 0.95f && !_countDone)
         {
@@ -593,6 +647,12 @@ internal sealed class FlappyGame
 
     public void KeyDown(Keys key)
     {
+        _idleTime = 0f;
+        if (_demo && key != Keys.F11)
+        {
+            Transition(EnterTitle);
+            return;
+        }
         switch (key)
         {
             case Keys.Space:
@@ -635,6 +695,12 @@ internal sealed class FlappyGame
 
     public void PointerDown(PointF p, MouseButtons button)
     {
+        _idleTime = 0f;
+        if (_demo)
+        {
+            Transition(EnterTitle);
+            return;
+        }
         if (_fadeDirection > 0) return;
         if (_state == GameState.Title && SoundHitArea.Contains(Point.Truncate(p)))
         {
@@ -666,6 +732,7 @@ internal sealed class FlappyGame
 
     public void PointerMove(PointF p)
     {
+        _idleTime = 0f;
         foreach (var b in _titleButtons) b.PointerMove(p);
         foreach (var b in _gameOverButtons) b.PointerMove(p);
     }
@@ -684,7 +751,10 @@ internal sealed class FlappyGame
         }
     }
 
-    public void FocusLost() => Pause();
+    public void FocusLost()
+    {
+        if (!_demo) Pause();
+    }
 
     public void SaveSettings() => Settings.Save();
 
@@ -731,10 +801,12 @@ internal sealed class FlappyGame
             case GameState.Playing:
             case GameState.Dying:
                 DrawScore(g);
-                if (_state == GameState.Playing && !_paused) PixelArt.Blit(g, _art.PauseIcon, 10, 10);
+                if (_demo) DrawDemoBanner(g);
+                else if (_state == GameState.Playing && !_paused) PixelArt.Blit(g, _art.PauseIcon, 10, 10);
                 break;
             case GameState.GameOver:
-                DrawGameOver(g);
+                if (_demo) DrawDemoBanner(g);
+                else DrawGameOver(g);
                 break;
         }
 
@@ -835,6 +907,13 @@ internal sealed class FlappyGame
         }
 
         foreach (var b in _gameOverButtons) b.Draw(g, _art);
+    }
+
+    private void DrawDemoBanner(Graphics g)
+    {
+        bool blink = ((int)(_time * 2f) & 1) == 0;
+        DrawCentered(g, "DEMO", GetReadyStyle, 120, blink ? 1f : 0.55f);
+        DrawCentered(g, "PRESS ANY KEY", SmallWhite, 154);
     }
 
     private void DrawPause(Graphics g)
