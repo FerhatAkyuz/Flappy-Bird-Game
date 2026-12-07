@@ -42,6 +42,8 @@ internal sealed class GameForm : Form
         KeyPreview = true;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        // Hızlı tıklamalar çift tıklama olarak yutulmasın: her tıklama bir kanat çırpışı.
+        SetStyle(ControlStyles.StandardDoubleClick, false);
         UpdateStyles();
 
         var area = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1280, 720);
@@ -229,13 +231,6 @@ internal sealed class GameForm : Form
     {
         base.OnMouseUp(e);
         _game.PointerUp(ToVirtual(e.Location), e.Button);
-    }
-
-    protected override void OnMouseDoubleClick(MouseEventArgs e)
-    {
-        base.OnMouseDoubleClick(e);
-        // Hızlı çift tıklama ikinci kanat çırpışını kaçırmasın.
-        _game.PointerDown(ToVirtual(e.Location), e.Button);
     }
 
     protected override void OnDeactivate(EventArgs e)
